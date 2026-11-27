@@ -36,7 +36,27 @@ echo
 echo -e "${SUBTEXT0}Selected branch:${NC} ${PEACH}$BRANCH${NC}"
 echo
 
-read -r -p "$(echo -e "${YELLOW}?${NC} Recreate ${PEACH}'$BRANCH'${NC} from latest ${GREEN}development${NC} in all repos? ${SUBTEXT0}[y/N]${NC}: ")" CONFIRM
+# Nothing preselected; Tab toggles repos, Enter confirms.
+SELECTED_REPOS=()
+while IFS= read -r line; do
+  [[ -n "$line" ]] && SELECTED_REPOS+=("$line")
+done < <(printf '%s\n' "${CX_REPOS[@]}" \
+  | fzf --multi --prompt='Repos> ' --height=40% --reverse \
+        --header='Tab: toggle, Ctrl-A: all, Ctrl-D: none, Enter: confirm' \
+        --bind 'ctrl-a:select-all,ctrl-d:deselect-all')
+
+if [[ ${#SELECTED_REPOS[@]} -eq 0 ]]; then
+  warn "No repos selected. Cancelled."
+  exit 0
+fi
+
+echo -e "${SUBTEXT0}Repos (${#SELECTED_REPOS[@]}):${NC}"
+for REPO in "${SELECTED_REPOS[@]}"; do
+  echo -e "  ${MAUVE}$REPO${NC}"
+done
+echo
+
+read -r -p "$(echo -e "${YELLOW}?${NC} Recreate ${PEACH}'$BRANCH'${NC} from latest ${GREEN}development${NC} in these repos? ${SUBTEXT0}[y/N]${NC}: ")" CONFIRM
 
 if [[ ! "$CONFIRM" =~ ^[Yy]$ ]]; then
   warn "Cancelled."
@@ -60,7 +80,7 @@ recreate_in_repo() {
   git push --force upstream "FETCH_HEAD:refs/heads/$BRANCH"
 }
 
-for REPO in "${CX_REPOS[@]}"; do
+for REPO in "${SELECTED_REPOS[@]}"; do
   REPO_PATH="$(resolve_repo_path "$REPO")"
 
   echo

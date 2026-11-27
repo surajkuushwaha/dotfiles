@@ -60,11 +60,10 @@
         }
       ],
       "size": {
-        "px": 304
+        "px": 352
       },
       "min": 44,
       "max": 480,
-      "hidden": true,
       "background": "chrome",
       "resizable": false
     },
@@ -138,7 +137,7 @@
                       "id": "side-files",
                       "type": "block",
                       "content": {
-                        "terminal": "t6g"
+                        "terminal": "t8m"
                       }
                     },
                     {
@@ -185,17 +184,11 @@
     }
   ],
   "background": "canvas",
-  "terminal_padding": [
-    14,
-    12
-  ],
+  "terminal_padding": [14, 12],
   "divider": {
     "width": 1,
     "color": "border"
   },
   "titlebar": "none",
-  "traffic_lights": [
-    12,
-    16
-  ]
+  "traffic_lights": [12, 16]
 }
