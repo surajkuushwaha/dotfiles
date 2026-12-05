@@ -43,6 +43,7 @@ Fresh Mac bootstrap: `./install-macos.sh` (Brewfile, Oh My Zsh, stow, tmux plugi
 | `claude/` | `~/.claude/settings.json`, `keybindings.json`, `statusline-*.sh` | Uses `dot-` prefix, stowed separately. `hooks/` (rtk, herdr) and `skills/` (links to `~/.agents/skills`) are tool-managed, not tracked |
 | `herdr-app/` | `~/.config/herdr-app/` | Herdr app: `settings.json`, `keys.json`, `themes/`, own layouts/mods (`mods/cx-features` = cmd-k feature switcher, builds spaces via `automation/culturex/herdr-feature.sh`), `mods/side-tabs` + `nvim-changes` + `side-processes` (Cmd-L side panel: Files/Changes/Processes), `mods/ssh-forward` (Cmd-Shift-F: `ssh -L` to the `workspace` VM), `sounds/`. App-managed files (AGENTS.md, `.d.ts`, shipped mods/layouts, state) gitignored |
 | `wezterm/` | `~/.config/wezterm/wezterm.lua` | |
+| `rex/` | `~/.config/rex/init.lua` | Rex terminal config (tmux prefix `ctrl+s` + Ghostty keybinds) |
 | `aerospace/` | `~/.config/aerospace/aerospace.toml` | Triggers `aerospace_workspace_change` for SketchyBar |
 | `borders/` | `~/.config/borders/bordersrc` | |
 | `sketchybar/` | `~/.config/sketchybar/` | Lua (SbarLua) config from Efterklang/sketchybar; deps in `sketchybar/README.md`, user settings in `settings.lua` |

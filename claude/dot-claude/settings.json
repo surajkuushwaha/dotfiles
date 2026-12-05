@@ -384,7 +384,7 @@
   "tui": "fullscreen",
   "timeFormat": "12-hour",
   "skipDangerousModePermissionPrompt": true,
-  "theme": "custom:catpuchine",
+  "theme": "auto",
   "switchModelsOnFlag": true,
   "autoScrollEnabled": true,
   "skipAutoPermissionPrompt": true,
