@@ -60,7 +60,7 @@
         }
       ],
       "size": {
-        "px": 182
+        "px": 346
       },
       "min": 44,
       "max": 480,
@@ -138,7 +138,7 @@
                       "id": "side-files",
                       "type": "block",
                       "content": {
-                        "terminal": "t93"
+                        "terminal": "t104"
                       }
                     },
                     {
@@ -156,7 +156,7 @@
                       }
                     }
                   ],
-                  "active": "side-files"
+                  "active": "side-processes"
                 }
               ],
               "size": {
@@ -185,6 +185,10 @@
     }
   ],
   "background": "canvas",
+  "theme": {
+    "light": "catppuccin-mocha",
+    "dark": "catppuccin-mocha"
+  },
   "terminal_padding": [
     14,
     12

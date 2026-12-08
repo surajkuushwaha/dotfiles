@@ -98,6 +98,7 @@ alias gcoall='git checkout -- .'
 alias gr='git remote -v'
 alias gre='git reset'
 alias glog="git log --graph --topo-order --pretty='%w(100,0,6)%C(yellow)%h%C(bold)%C(black)%d %C(cyan)%ar %C(green)%an%n%C(bold)%C(white)%s %N' --abbrev-commit"
+alias gbv='git branch -vv --list $(git branch --show-current)'
 
 # docker aliases
 alias dcu='docker compose up'
