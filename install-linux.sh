@@ -9,7 +9,7 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 # Linked into ~/.config. macOS-only packages (aerospace, sketchybar, ghostty, ...) are left out.
-CONFIG_PACKAGES=(zsh tmux git gh gh-dash nvim atuin zellij)
+CONFIG_PACKAGES=(zsh tmux git gh gh-dash nvim atuin zellij opencode)
 APT_PACKAGES=(zsh tmux git stow curl unzip build-essential ripgrep fd-find bat jq eza htop neofetch)
 
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$1"; }
@@ -122,6 +122,17 @@ else
   echo "zellij $latest (up to date)"
 fi
 
+step "opencode"
+# Release tarball instead of the install script, which edits shell rc files
+latest="$(latest_release anomalyco/opencode)"
+if [[ "$(installed_version opencode)" != "$latest" ]]; then
+  curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v$latest/opencode-linux-${arch/x86_64/x64}.tar.gz" |
+    sudo tar -xz -C /usr/local/bin opencode
+  echo "opencode $latest"
+else
+  echo "opencode $latest (up to date)"
+fi
+
 step "fnm + Node LTS"
 FNM_DIR="$HOME/.local/share/fnm"
 export PATH="$FNM_DIR:$PATH"
@@ -173,6 +184,19 @@ if [[ -f "$HOME/.zshrc" && ! -L "$HOME/.zshrc" ]]; then
 fi
 # Run from $HOME so the repo's .stowrc (targets ~/.config) is not picked up.
 (cd "$HOME" && stow --dotfiles --restow -d "$DOTFILES" -t "$HOME" zshenv)
+# Claude Code: link each file into ~/.claude. Not stow: Ubuntu's stow 2.3.1 can't
+# handle --dotfiles on a dot- dir (fixed in 2.4). ~/.claude stays a real dir so
+# Claude Code's credentials and history never land in this repo.
+mkdir -p "$HOME/.claude"
+for src in "$DOTFILES"/claude/dot-claude/*; do
+  [[ "$src" == *.bak ]] && continue
+  target="$HOME/.claude/$(basename "$src")"
+  # Claude Code writes its own settings.json on first launch; keep it as a backup.
+  if [[ -e "$target" && ! -L "$target" ]]; then
+    mv "$target" "$target.backup"
+  fi
+  ln -sfn "$src" "$target"
+done
 
 step "tmux plugins"
 clone_or_pull https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm"
