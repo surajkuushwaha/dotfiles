@@ -39,7 +39,7 @@ mocha_pink='\e[38;2;245;194;231m'      # #f5c2e7
 mocha_green='\e[38;2;166;227;161m'     # #a6e3a1
 mocha_red='\e[38;2;243;139;168m'       # #f38ba8
 mocha_overlay='\e[38;2;108;112;134m'   # #6c7086
-mocha_peach='\e[38;2;250;179;135m'     # #fab387
+mocha_subtext='\e[38;2;166;173;200m'   # #a6adc8 subtext0 — neutral values
 
 # ── Truecolor gradient block ──────────────────────────────────────────────────
 # Three flat Catppuccin Mocha zones — no blending, every block is a real swatch:
@@ -84,28 +84,38 @@ build_ctx_bar() {
   printf '%s' "$bar"
 }
 
-# ── Weekly pace bar (7 segments = 7 days) ─────────────────────────────────────
-# Each segment is one day of the rolling 7-day window, split horizontally:
-#   TOP half (green)  = quota used, mapped onto the 7 slots
-#   BOTTOM half (gray)= days already elapsed in the window
-# Green running past gray = over-using; gray past green = under-using.
-# Echoes the pace delta on stdout line 2 so the caller can render it.
+# ── Weekly pace bar (7 blocks = 7 days) ─────────────────────────────────────
+# One block per day of the rolling 7-day window:
+#   used  = quota used, mapped onto the 7 slots, coloured by pace vs. the
+#           elapsed share of the week: green = at/under, yellow = up to 10
+#           points over, red = more than 10 over
+#   gray  = day already elapsed, quota not reaching it
+#   dark  = day still ahead
+# ▉ is full height with a thin right gap, so days read as separate blocks.
+# Sunday's block is mauve (dim mauve if still ahead) unless quota covers it;
+# mauve never collides with the green/yellow/red pace colours.
+# Echoes the pace delta (weekly % - elapsed % of the week) on stdout line 2;
+# empty when the reset time is unknown.
 build_week_bar() {
   local wk_pct="${1:-0}"
   local wk_reset_epoch="${2:-}"
   local width=7
   local window_secs=604800
-  local bg='\e[48;2;49;50;68m'          # #313244 surface0 — bar trough
-  local fg_gray='\e[38;2;108;112;134m'  # #6c7086 overlay0 — elapsed days
-  local fg_green='\e[38;2;166;227;161m' # #a6e3a1 green — quota used
-  local fg_empty='\e[38;2;49;50;68m'
-  local filled_usage elapsed_blocks=0 elapsed_pct=0
+  local fg_green='\e[38;2;166;227;161m'  # #a6e3a1 green — used, on pace
+  local fg_yellow='\e[38;2;249;226;175m' # #f9e2af yellow — used, ≤10 over
+  local fg_red='\e[38;2;243;139;168m'    # #f38ba8 red — used, >10 over
+  local fg_gray='\e[38;2;108;112;134m'   # #6c7086 overlay0 — quota not used
+  local fg_dark='\e[38;2;69;71;90m'      # #45475a surface1 — days ahead
+  local fg_sun='\e[38;2;203;166;247m'    # #cba6f7 mauve — Sunday elapsed
+  local fg_sun_dim='\e[38;2;101;83;123m' # dim mauve — Sunday ahead
+  local window_start=""
+  local filled_usage elapsed_blocks=0 elapsed_pct=0 fg_used
 
   filled_usage=$(awk "BEGIN{printf \"%.0f\", $wk_pct/100*$width}")
   (( filled_usage > width )) && filled_usage=$width
 
   if [[ -n "$wk_reset_epoch" ]]; then
-    local now window_start elapsed_secs
+    local now elapsed_secs
     now=$(date +%s)
     window_start=$(( wk_reset_epoch - window_secs ))
     elapsed_secs=$(( now - window_start ))
@@ -115,24 +125,30 @@ build_week_bar() {
     elapsed_pct=$(awk "BEGIN{printf \"%.0f\", $elapsed_secs/$window_secs*100}")
   fi
 
+  local pace=$(( ${wk_pct%.*} - elapsed_pct ))
+  if   (( pace <= 0 ));  then fg_used="$fg_green"
+  elif (( pace <= 10 )); then fg_used="$fg_yellow"
+  else                        fg_used="$fg_red"
+  fi
+
   local bar="" i
   for (( i=0; i<width; i++ )); do
-    local used=0 elapsed=0
-    (( i < filled_usage ))  && used=1
-    (( i < elapsed_blocks )) && elapsed=1
-    if   (( used && elapsed )); then
-      bar+=$(printf '\e[48;2;108;112;134m%b▀' "$fg_green")
-    elif (( used )); then
-      bar+=$(printf '%b%b▀' "$bg" "$fg_green")
-    elif (( elapsed )); then
-      bar+=$(printf '%b%b▄' "$bg" "$fg_gray")
-    else
-      bar+=$(printf '%b%b▀' "$bg" "$fg_empty")
+    local dow="" col elapsed=0
+    if [[ -n "$window_start" ]]; then
+      # Weekday at the slot's midpoint; %u gives 7 for Sunday.
+      local mid=$(( window_start + i*86400 + 43200 ))
+      dow=$(date -r "$mid" +%u 2>/dev/null || date -d "@$mid" +%u 2>/dev/null)
     fi
+    (( i < elapsed_blocks )) && elapsed=1
+    if   (( i < filled_usage ));   then col="$fg_used"
+    elif [[ "$dow" == 7 ]];        then (( elapsed )) && col="$fg_sun" || col="$fg_sun_dim"
+    elif (( elapsed ));            then col="$fg_gray"
+    else                                col="$fg_dark"
+    fi
+    bar+=$(printf '%b▉%b' "$col" "$c_reset")
   done
-  bar+="$c_reset"
   printf '%s\n' "$bar"
-  printf '%s\n' "$(( ${wk_pct%.*} - elapsed_pct ))"
+  [[ -n "$wk_reset_epoch" ]] && printf '%s\n' "$pace"
 }
 
 # ── Percentage colour (Catppuccin Mocha tiers) ────────────────────────────────
@@ -179,20 +195,13 @@ if [[ -n "$branch" ]]; then
   out+=$(printf '%s%b%b(%s)%b' '󰘬 ' "$c_bold" "$mocha_sky" "$branch" "$c_reset")
 fi
 
-# 3. Context window — 󰍛 + 20-block zoned bar + coloured percentage
+# 3. Context window — 󰍛 + 10-block zoned bar + coloured percentage
 if [[ -n "$used" ]]; then
   [[ -n "$out" ]] && out+="$SEP"
   used_int=$(printf '%.0f' "$used")
-  bar=$(build_ctx_bar "$used_int")
+  bar=$(build_ctx_bar "$used_int" 10)
   pctcol=$(pct_color "$used_int")
   out+="$(printf '%s' '󰍛 ')${bar} $(printf '%b%d%%%b' "$pctcol" "$used_int" "$c_reset")"
-fi
-
-# 4. Session cost — yellow
-if [[ -n "$cost_usd" ]]; then
-  cost_fmt=$(awk "BEGIN{printf \"\$%.3f\", $cost_usd}")
-  [[ -n "$out" ]] && out+="$SEP"
-  out+=$(printf '%b%s%b' "$mocha_yellow" "$cost_fmt" "$c_reset")
 fi
 
 # 4b. Session limit (5-hour) — 󱎫 + 10-block gradient bar + coloured percentage + reset
@@ -208,21 +217,22 @@ if [[ -n "$sess_used" ]]; then
   fi
 fi
 
-# 4c. Weekly limit (7-day) — 󰸗 + 7-segment pace bar (gray=days elapsed,
-#     green=quota used) + coloured percentage + reset
+# 4c. Weekly limit (7-day) — 󰸗 + 7 day blocks (gray=days elapsed,
+#     used=coloured by pace) + neutral percentage + pace delta + reset
 if [[ -n "$wk_used" ]]; then
   [[ -n "$out" ]] && out+="$SEP"
   wk_int=$(printf '%.0f' "$wk_used")
   wk_out=$(build_week_bar "$wk_int" "$wk_reset")
   wk_bar=$(printf '%s' "$wk_out" | sed -n '1p')
   wk_pace=$(printf '%s' "$wk_out" | sed -n '2p')
-  wk_pctcol=$(pct_color "$wk_int")
-  out+="$(printf '%s' '󰸗 ')${wk_bar} $(printf '%b%d%%%b' "$wk_pctcol" "$wk_int" "$c_reset")"
-  # Pace delta vs. elapsed time: ▲ = burning quota faster than the week passes
-  if [[ -n "$wk_reset" && "$wk_pace" =~ ^-?[0-9]+$ ]]; then
-    if   (( wk_pace >  2 )); then out+=$(printf ' %b▲%d%b'  "$mocha_peach" "$wk_pace"      "$c_reset")
-    elif (( wk_pace < -2 )); then out+=$(printf ' %b▼%d%b'  "$mocha_green" "$(( -wk_pace ))" "$c_reset")
-    else                          out+=$(printf ' %b≡%b'    "$mocha_overlay" "$c_reset")
+  # Neutral: pace colour on the blocks and budget carries the warning
+  out+="$(printf '%s' '󰸗 ')${wk_bar} $(printf '%b%d%%%b' "$mocha_subtext" "$wk_int" "$c_reset")"
+  # Pace vs. the week: +N% red = using faster than the week passes,
+  # -N% green = slower, 0% neutral = within 2 points of on track
+  if [[ "$wk_pace" =~ ^-?[0-9]+$ ]]; then
+    if   (( wk_pace >  2 )); then out+=$(printf ' %b+%d%%%b' "$mocha_red"     "$wk_pace" "$c_reset")
+    elif (( wk_pace < -2 )); then out+=$(printf ' %b%d%%%b'  "$mocha_green"   "$wk_pace" "$c_reset")
+    else                          out+=$(printf ' %b0%%%b'   "$mocha_subtext" "$c_reset")
     fi
   fi
   if [[ -n "$wk_reset" ]]; then
@@ -241,10 +251,15 @@ if (( vel_add > 0 || vel_del > 0 )); then
   out+="$vel_str"
 fi
 
-# 6. 󰚩 model — pink/magenta
-if [[ -n "$model" ]]; then
+# 6. 󰚩 model — pink/magenta, followed by (session cost) in neutral gray
+if [[ -n "$model" || -n "$cost_usd" ]]; then
   [[ -n "$out" ]] && out+="$SEP"
-  out+=$(printf '%s%b%s%b' '󰚩 ' "$mocha_pink" "$model" "$c_reset")
+  [[ -n "$model" ]] && out+=$(printf '%s%b%s%b' '󰚩 ' "$mocha_pink" "$model" "$c_reset")
+  if [[ -n "$cost_usd" ]]; then
+    cost_fmt=$(awk "BEGIN{printf \"\$%.3f\", $cost_usd}")
+    [[ -n "$model" ]] && cost_fmt=" ($cost_fmt)"
+    out+=$(printf '%b%s%b' "$mocha_subtext" "$cost_fmt" "$c_reset")
+  fi
 fi
 
 printf '%b\n' "$out"
