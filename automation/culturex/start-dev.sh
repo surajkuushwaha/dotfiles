@@ -39,20 +39,20 @@ APPLICATIONS=(
   "VS Code|Visual Studio Code|2"
   # "antigravity|antigravity|2"
   # "cursor|cursor|2"
-  "orca|orca|6"
 
   # terminal / agents
-  "Herdr|Herdr|3"
+  "Rex|Rex|3"
+  # "orca|orca|6"
 
   # API Clients
-  "Postman|Postman|4"
+  # "Postman|Postman|4"
   # "Hoppscotch|Hoppscotch|5"
   # "yaak|yaak|4"
 
   # Database Clients
   # "MongoDB Compass|MongoDB Compass|5"
   # "Beekeeper Studio|Beekeeper Studio|5"
-   "DBX|DBX|5"
+  #  "DBX|DBX|5"
 
   # Communication
   "Microsoft Teams|Microsoft Teams|0"

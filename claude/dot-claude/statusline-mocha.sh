@@ -13,6 +13,10 @@ sess_used=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // emp
 sess_reset=$(echo "$input"| jq -r '.rate_limits.five_hour.resets_at // empty')
 wk_used=$(echo "$input"   | jq -r '.rate_limits.seven_day.used_percentage // empty')
 wk_reset=$(echo "$input"  | jq -r '.rate_limits.seven_day.resets_at // empty')
+effort=$(echo "$input"    | jq -r '.effort.level // empty')
+pr_num=$(echo "$input"    | jq -r '.pr.number // empty')
+pr_url=$(echo "$input"    | jq -r '.pr.url // empty')
+pr_state=$(echo "$input"  | jq -r '.pr.review_state // empty')
 
 # Git info (skip optional locks to avoid stalls)
 branch=$(GIT_OPTIONAL_LOCKS=0 git -C "${cwd:-$(pwd)}" symbolic-ref --short HEAD 2>/dev/null)
@@ -195,6 +199,22 @@ if [[ -n "$branch" ]]; then
   out+=$(printf '%s%b%b(%s)%b' '󰘬 ' "$c_bold" "$mocha_sky" "$branch" "$c_reset")
 fi
 
+# 2b. Open PR for this branch — #N wrapped in an OSC 8 hyperlink (click opens
+#     the PR), coloured by review state. BEL terminators, not ESC \, because
+#     the final printf '%b' would re-read the backslash.
+if [[ -n "$pr_num" ]]; then
+  [[ -n "$out" ]] && out+=" "
+  case "$pr_state" in
+    approved)          pr_col="$mocha_green"   ;;
+    changes_requested) pr_col="$mocha_red"     ;;
+    draft)             pr_col="$mocha_overlay" ;;
+    *)                 pr_col="$mocha_yellow"  ;;
+  esac
+  pr_text=$(printf '%b#%s%b' "$pr_col" "$pr_num" "$c_reset")
+  [[ -n "$pr_url" ]] && pr_text=$(printf '\e]8;;%s\a%s\e]8;;\a' "$pr_url" "$pr_text")
+  out+="$pr_text"
+fi
+
 # 3. Context window — 󰍛 + 10-block zoned bar + coloured percentage
 if [[ -n "$used" ]]; then
   [[ -n "$out" ]] && out+="$SEP"
@@ -251,10 +271,11 @@ if (( vel_add > 0 || vel_del > 0 )); then
   out+="$vel_str"
 fi
 
-# 6. 󰚩 model — pink/magenta, followed by (session cost) in neutral gray
+# 6. 󰚩 model·effort — pink/magenta, followed by (session cost) in neutral gray
 if [[ -n "$model" || -n "$cost_usd" ]]; then
   [[ -n "$out" ]] && out+="$SEP"
   [[ -n "$model" ]] && out+=$(printf '%s%b%s%b' '󰚩 ' "$mocha_pink" "$model" "$c_reset")
+  [[ -n "$model" && -n "$effort" ]] && out+=$(printf '%b·%s%b' "$mocha_pink" "$effort" "$c_reset")
   if [[ -n "$cost_usd" ]]; then
     cost_fmt=$(awk "BEGIN{printf \"\$%.3f\", $cost_usd}")
     [[ -n "$model" ]] && cost_fmt=" ($cost_fmt)"

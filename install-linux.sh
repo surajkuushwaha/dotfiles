@@ -203,8 +203,14 @@ clone_or_pull https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tp
 "$HOME/.config/tmux/plugins/tpm/bin/install_plugins" >/dev/null || echo "Skipped install: press prefix + I inside tmux"
 "$HOME/.config/tmux/plugins/tpm/bin/update_plugins" all >/dev/null || echo "Skipped update: press prefix + U inside tmux"
 
+step "git over HTTPS"
+# Git config is not tracked in the repo, and ~/.config/git links into it, so write to ~/.gitconfig.
+# VM has no SSH key for GitHub: rewrite git@github.com: remotes to HTTPS (auth via gh helper).
+git config --file "$HOME/.gitconfig" url."https://github.com/".insteadOf git@github.com:
+
 step "gh extensions"
 if gh auth status >/dev/null 2>&1; then
+  gh auth setup-git
   gh extension list | grep -q gh-dash || gh extension install dlvhdr/gh-dash
   gh extension upgrade --all || true
 else
