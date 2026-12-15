@@ -31,3 +31,18 @@ m.youtube.com##ytm-rich-item-renderer:has(ytm-shorts-lockup-view-model)
 ! Hide Shorts bottom bar button and channel tab
 m.youtube.com##ytm-pivot-bar-item-renderer:has(.pivot-shorts)
 m.youtube.com##.single-column-browse-results-tabs > a:has-text(/^Shorts$/)
+
+! Hide "Playables" (mini-games) shelves
+youtube.com##ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-playables])
+
+! Hide "Breaking News" and "Top News" shelves on the homepage
+youtube.com##ytd-rich-section-renderer:has(#title:has-text(/News/i))
+
+! Hide "People also watched" / "For you" shelves inside search results
+youtube.com##ytd-shelf-renderer:has(#title-text:has-text(/People also watched|For you|Previously watched/i))
+
+! Hide end-screen video cards that cover the last 10 seconds of a video
+youtube.com##.ytp-ce-element
+
+! Hide the "Thanks", "Clip", and "Download" buttons under the video player
+youtube.com##ytd-menu-renderer yt-button-view-model:has-text(/Thanks|Clip|Download/i)
