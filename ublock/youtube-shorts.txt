@@ -1,0 +1,33 @@
+! Title: Hide YouTube Shorts
+! Description: Removes Shorts shelves, items, nav buttons and tabs on desktop and mobile YouTube
+! Expires: 7 days
+
+! === DESKTOP YOUTUBE ===
+! Hide Shorts shelves on Home, Subscriptions, and Search
+youtube.com##ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])
+youtube.com##ytd-reel-shelf-renderer
+youtube.com##grid-shelf-view-model:has(ytm-shorts-lockup-view-model)
+
+! Hide individual Shorts in feeds and search results
+youtube.com##ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model)
+youtube.com##ytd-video-renderer:has([overlay-style="SHORTS"])
+youtube.com##ytd-grid-video-renderer:has([overlay-style="SHORTS"])
+
+! Hide Shorts navigation buttons and channel tabs
+youtube.com##ytd-guide-entry-renderer:has(a[title="Shorts"])
+youtube.com##ytd-mini-guide-entry-renderer:has(a[title="Shorts"])
+youtube.com##yt-tab-shape:has-text(/^Shorts$/)
+
+! Hide Shorts remix shelves in video descriptions
+youtube.com##ytd-structured-description-content-renderer ytd-reel-shelf-renderer
+
+! === MOBILE YOUTUBE (m.youtube.com) ===
+! Hide Shorts shelves and individual items
+m.youtube.com##ytm-rich-section-renderer:has(ytm-reel-shelf-renderer)
+m.youtube.com##ytm-reel-shelf-renderer
+m.youtube.com##ytm-video-with-context-renderer:has([data-style="SHORTS"])
+m.youtube.com##ytm-rich-item-renderer:has(ytm-shorts-lockup-view-model)
+
+! Hide Shorts bottom bar button and channel tab
+m.youtube.com##ytm-pivot-bar-item-renderer:has(.pivot-shorts)
+m.youtube.com##.single-column-browse-results-tabs > a:has-text(/^Shorts$/)
