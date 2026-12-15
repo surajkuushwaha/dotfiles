@@ -11,3 +11,4 @@
 --ignore=^macos$
 --ignore=MIGRATION.md
 --ignore=^infra$
+--ignore=^ublock$

@@ -18,7 +18,7 @@ stow .
 stow --dotfiles -d ~/Personal/dotfiles -t ~ zshenv claude
 ```
 
-Packages ignored by `.stowrc`: automation, zshenv, claude, README.md, CLAUDE.md, Brewfile, install-macos.sh, macos, infra.
+Packages ignored by `.stowrc`: automation, zshenv, claude, README.md, CLAUDE.md, Brewfile, install-macos.sh, macos, infra, ublock.
 
 `macos/<domain>.plist`: app settings from `defaults export`, imported by `install-macos.sh`. Strip machine-specific and personal keys (window sizes, timestamps, bookmarks, notes) before committing.
 
@@ -51,6 +51,7 @@ Fresh Mac bootstrap: `./install-macos.sh` (Brewfile, Oh My Zsh, stow, tmux plugi
 | `yasb/` | `~/.config/yasb/` | Windows |
 | `automation/` | Not stowed — run from the repo | `lib/` shared helpers, `personal/` (`sk`), `culturex/` (`cx`) |
 | `infra/` | Not stowed | OpenTofu IaC for cloud dev workspaces: `shared/` (cloud-init), `<cloud>/workspace/` roots. State and `*.tfvars` gitignored |
+| `ublock/` | Not stowed | uBlock Origin filter lists. Subscribe via raw GitHub URL in Dashboard → Filter lists → Import, or paste into My filters |
 
 ## Infra Guardrails
 
