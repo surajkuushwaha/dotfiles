@@ -1,7 +1,8 @@
 local helpers_path = os.getenv("HOME") .. "/.config/sketchybar/helpers/"
 
--- FelixKratz: left side after the spaces, bold label
+-- centered, bold label (FelixKratz style)
 local front_app = SBAR.add("item", "front_app", {
+  position = "center",
   display = "active",
   icon = { drawing = false },
   label = {
