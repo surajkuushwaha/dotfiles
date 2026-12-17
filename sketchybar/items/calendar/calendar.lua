@@ -1,7 +1,7 @@
 -- Padding item required because of bracket
 SBAR.add("item", { position = "right", width = PADDINGS + 6 })
 
--- time only; the date line was removed
+-- date and time on one line, e.g. "Thu 17 Dec  01:43:29 PM"
 local cal_time = SBAR.add("item", {
   position = "right",
   padding_left = RIGHT_GAP - PADDINGS,
@@ -19,7 +19,7 @@ local cal_bracket = SBAR.add("bracket", { cal_time.name }, {
 })
 
 cal_bracket:subscribe({ "forced", "routine", "system_woke" }, function(env)
-  cal_time:set({ label = { string = os.date("%I:%M:%S %p") } })
+  cal_time:set({ label = { string = os.date("%a %d %b  %I:%M:%S %p") } })
 end)
 
 local function click_event()

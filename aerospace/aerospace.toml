@@ -1,3 +1,10 @@
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Workspaces that always exist, even when empty. config-version 2 defaults this to [].
+# Matches the alt-<n> bindings (what config-version 1 inferred).
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
+
 after-startup-command = ['exec-and-forget sketchybar', 'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0']
 
 # Notify Sketchybar about workspace change
