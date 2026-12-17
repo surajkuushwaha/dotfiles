@@ -22,6 +22,9 @@ local DELAY_TIME = 0.2
 
 local music_anchor = SBAR.add("item", "music.anchor", {
   position = "right",
+  -- hidden while nothing plays, so keep polling while hidden
+  drawing = false,
+  updates = true,
   update_freq = 1,
   padding_right = PADDINGS + 6,
   icon = {
@@ -31,6 +34,8 @@ local music_anchor = SBAR.add("item", "music.anchor", {
     y_offset = 2,
   },
   label = {
+    -- collapsed; slides out on track change and hover (FelixKratz media)
+    width = 0,
     max_chars = MUSIC.TITLE_MAX_CHARS,
     padding_left = PADDINGS,
     color = COLORS.lavender,
@@ -198,17 +203,34 @@ SBAR.add("bracket", "music.controls", {
 -- #endregion ...
 
 -- #region Callbacks functions for updating music info
+local function animate_detail(detail)
+  SBAR.animate("tanh", 30, function()
+    music_anchor:set({ label = { width = detail and "dynamic" or 0 } })
+  end)
+end
+
+local last_title = nil
+
 local track_info_updater = function(title, artist, album)
   if title == nil or title == "" then
-    music_anchor:set({ label = "" })
+    last_title = nil
+    music_anchor:set({ drawing = false, label = "", popup = { drawing = false } })
     track_title:set({ label = "" })
     track_artist:set({ label = "" })
     track_album:set({ label = "" })
     return
   end
 
-  music_anchor:set({ label = title })
+  music_anchor:set({ drawing = true, label = title })
   track_title:set({ label = title })
+  -- show the new title for 5 s, then collapse
+  if title ~= last_title then
+    last_title = title
+    animate_detail(true)
+    SBAR.delay(5, function()
+      animate_detail(false)
+    end)
+  end
   local display_artist = (artist and artist ~= "") and artist or MUSIC.DEFAULT_ARTIST
   local display_album = (album and album ~= "") and album or MUSIC.DEFAULT_ALBUM
 
@@ -260,6 +282,14 @@ music_anchor:subscribe("routine", function()
   client.update_current_track(track_info_updater)
 end)
 
+music_anchor:subscribe("mouse.entered", function()
+  animate_detail(true)
+end)
+
+music_anchor:subscribe("mouse.exited", function()
+  animate_detail(false)
+end)
+
 music_anchor:subscribe("mouse.clicked", function()
   music_anchor:set({ popup = { drawing = "toggle" } })
   client.update_album_art(albumart_updater)
@@ -305,3 +335,5 @@ next_btn:subscribe("mouse.clicked", function()
   end)
 end)
 -- #endregion Event
+
+WIDGET_GROUP("widgets.music", { music_anchor.name })

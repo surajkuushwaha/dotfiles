@@ -18,10 +18,11 @@ local ram = SBAR.add("graph", "widgets.ram", 42, {
   },
   update_freq = 3,
   updates = "when_shown",
-  padding_left = RIGHT_GAP - PADDINGS,
-  padding_right = PADDINGS,
+  padding_right = PADDINGS + 6,
 })
 
 ram:subscribe({ "system_stats" }, function(env)
   GRAPH_UTILS.update_graph(env.RAM_USAGE, ram, "RAM")
 end)
+
+WIDGET_GROUP("widgets.ram", { ram.name })

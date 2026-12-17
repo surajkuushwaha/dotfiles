@@ -37,6 +37,14 @@ local download_speed = SBAR.add("item", "widgets.download_speed", {
   y_offset = -4,
 })
 
+-- empty item that gives the stacked speeds their left edge inside the bracket
+local netspeed = SBAR.add("item", "widgets.netspeed.anchor", {
+  position = "right",
+  label = { drawing = false },
+})
+
+WIDGET_GROUP("widgets.netspeed", { netspeed.name, upload_speed.name, download_speed.name })
+
 local function format_speed(speed_str)
   local speed = tonumber(speed_str)
   if speed < 1024 then

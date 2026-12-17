@@ -1,7 +1,7 @@
 --- @type "macos_native" | "aerospace"
 WINDOW_MANAGER = "aerospace"
---- @type "gnix" | "compact"
-PRESET = "compact"
+--- @type "gnix" | "compact" | "felix"
+PRESET = "felix"
 --- @type "catppuccin_mocha" | "catppuccin_latte" | "rose_pine" | "tokyo_night" | "nord_light"
 THEME = "catppuccin_mocha"
 
@@ -25,6 +25,15 @@ PRESET_OPTIONS = {
     MARGIN = 5,
     CORNER_RADIUS = 10,
   },
+  -- FelixKratz/dotfiles: full-width bar pinned to the top edge.
+  -- HEIGHT + 5 = aerospace gaps.outer.top (45) on the main monitor
+  felix = {
+    BORDER_WIDTH = 0,
+    HEIGHT = 40,
+    Y_OFFSET = 0,
+    MARGIN = 0,
+    CORNER_RADIUS = 0,
+  },
 }
 
 FONT = {
@@ -44,9 +53,9 @@ MODULES = {
   spaces = { enable = true },
   front_app = { enable = true },
   calendar = { enable = true },
-  battery = { enable = false, style = "icon" },
-  wifi = { enable = false },
-  volume = { enable = false },
+  battery = { enable = true, style = "icon" },
+  wifi = { enable = true },
+  volume = { enable = true },
   chat = { enable = false }, -- QQ / WeChat indicators
   brew = { enable = false },
   toggle_stats = { enable = false },
@@ -54,7 +63,7 @@ MODULES = {
   docker = { enable = true },
   cpu = { enable = true },
   mem = { enable = true },
-  music = { enable = false },
+  music = { enable = true },
 }
 
 SPACES = {

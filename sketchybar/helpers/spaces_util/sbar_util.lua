@@ -4,8 +4,15 @@ local greek_lowercase = { "α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", 
 
 --- @class space_api
 --- @field created_spaces table<string, SketchybarItem> key space_id, value SketchyBar space item instance
+--- @field created_brackets table<string, SketchybarItem> key space_id, value the space's double-border bracket
 local space_api = {
   created_spaces = {},
+  created_brackets = {},
+  created_paddings = {},
+  --- @type table<string, boolean> per-space visibility wanted by the window manager (nil = shown)
+  wanted = {},
+  -- true while the app menus replace the spaces (swap_menus_and_spaces)
+  menus_shown = false,
 }
 
 -- create a sketchybar space item  and bracket
@@ -25,31 +32,46 @@ function space_api:add_space_item(space_id, idx, item_type)
   local is_native = (item_type or "space") == "space"
   local space = SBAR.add(is_native and "space" or "item", "space." .. space_id, {
     space = is_native and space_id or nil,
+    -- hidden (empty) aerospace workspaces must still get focus events to reappear
+    updates = true,
     icon = {
       string = space_label,
-      padding_left = SPACES.ITEM_PADDING,
-      padding_right = 6,
+      padding_left = 15,
+      padding_right = 8,
       color = COLORS.text,
-      highlight_color = COLORS.lavender,
+      highlight_color = COLORS.red,
     },
     label = {
-      padding_right = SPACES.ITEM_PADDING,
-      color = COLORS.text,
-      highlight_color = COLORS.lavender,
-      font = "sketchybar-app-font:Regular:13.0",
-      y_offset = 0,
+      padding_right = 20,
+      color = COLORS.overlay1,
+      highlight_color = COLORS.text,
+      font = "sketchybar-app-font:Regular:16.0",
+      y_offset = -1,
     },
-    -- 8px gap between workspaces
-    padding_right = 4,
-    padding_left = 4,
+    padding_right = 1,
+    padding_left = 1,
     background = {
-      color = COLORS.base,
-      border_width = 0,
-      height = 22, -- fits inside the 30 high floating bar
-      border_color = COLORS.mantle,
+      color = COLORS.surface0,
+      border_width = 1,
+      height = 26,
+      border_color = COLORS.surface1,
     },
   })
-  space_api.created_spaces[space_id] = space
+
+  -- Single item bracket for the space item to get FelixKratz's double border on highlight
+  space_api.created_brackets[tostring(space_id)] = SBAR.add("bracket", { space.name }, {
+    background = {
+      color = COLORS.transparent,
+      border_color = COLORS.surface1,
+      height = 28,
+      border_width = 2,
+    },
+  })
+
+  -- Gap between spaces
+  space_api.created_paddings[tostring(space_id)] = SBAR.add("item", "space.padding." .. space_id, { width = GROUP_PADDINGS })
+
+  space_api.created_spaces[tostring(space_id)] = space
   return space
 end
 
@@ -60,9 +82,39 @@ function space_api:highlight_focused_space(space_item, is_selected)
   space_item:set({
     icon = { highlight = is_selected },
     label = { highlight = is_selected },
-    -- border only on the focused space
-    background = { border_width = is_selected and 2 or 0, border_color = COLORS.lavender },
+    background = { border_color = is_selected and COLORS.crust or COLORS.surface1 },
   })
+  -- the bracket is the outer border: overlay1 on the focused space
+  local bracket = self.created_brackets[space_item.name:gsub("^space%.", "")]
+  if bracket then
+    bracket:set({ background = { border_color = is_selected and COLORS.overlay1 or COLORS.surface1 } })
+  end
+end
+
+-- Draw a space, its bracket and gap: only when wanted and the menus are not shown
+--- @param key string tostring(space_id)
+function space_api:apply_visibility(key)
+  local drawing = self.wanted[key] ~= false and not self.menus_shown
+  self.created_spaces[key]:set({ drawing = drawing })
+  self.created_brackets[key]:set({ drawing = drawing })
+  self.created_paddings[key]:set({ drawing = drawing })
+end
+
+--- @param space_id string | number
+--- @param visible boolean
+function space_api:set_space_visible(space_id, visible)
+  local key = tostring(space_id)
+  self.wanted[key] = visible
+  self:apply_visibility(key)
+end
+
+-- Hide all spaces while the app menus are shown, restore them after
+--- @param shown boolean
+function space_api:set_menus_shown(shown)
+  self.menus_shown = shown
+  for key in pairs(self.created_spaces) do
+    self:apply_visibility(key)
+  end
 end
 
 --- @param space_id string | number The ID of the space to update
@@ -80,7 +132,7 @@ function space_api:update_space(space_id, app_names)
   icon_line = icon_line ~= "" and icon_line or "—"
 
   SBAR.animate("tanh", 10, function()
-    self.created_spaces[space_id]:set({ label = icon_line })
+    self.created_spaces[tostring(space_id)]:set({ label = icon_line })
   end)
 end
 

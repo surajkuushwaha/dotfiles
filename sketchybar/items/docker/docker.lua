@@ -12,8 +12,7 @@ local docker = SBAR.add("item", "docker", {
     string = ICONS.docker,
     color = COLORS.text,
   },
-  padding_left = RIGHT_GAP - PADDINGS,
-  padding_right = RIGHT_GAP + 5, -- netspeed to the right has padding_left = -5
+  background = { color = COLORS.surface0 },
   click_script = "open -a Docker",
 })
 

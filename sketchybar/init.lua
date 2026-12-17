@@ -4,12 +4,13 @@ LOG = require("helpers.debug_info")
 COLORS = require("themes.init")
 ICONS = require("icons")
 GRAPH_UTILS = require("helpers.graph_utils")
+WIDGET_GROUP = require("helpers.widget_group")
 SBAR.begin_config()
 
 local preset_conf = PRESET_OPTIONS[PRESET] or PRESET_OPTIONS["gnix"]
 
 SBAR.bar({
-  color = COLORS.base,
+  color = COLORS.with_alpha(COLORS.base, 0.94),
   height = preset_conf.HEIGHT,
   border_width = preset_conf.BORDER_WIDTH,
   border_color = COLORS.surface0,
@@ -46,7 +47,8 @@ SBAR.default({
   background = {
     height = 28,
     corner_radius = 9,
-    border_width = 0, -- minimal: no per-item borders or bracket borders
+    -- FelixKratz style: every filled background and bracket gets a 2px surface1 outline
+    border_width = 2,
     border_color = COLORS.surface1,
     image = { corner_radius = 9, border_color = COLORS.grey, border_width = 1 },
   },
@@ -54,8 +56,8 @@ SBAR.default({
     background = {
       border_width = 2,
       corner_radius = 9,
-      border_color = COLORS.surface0,
-      color = COLORS.base,
+      border_color = COLORS.overlay1,
+      color = COLORS.with_alpha(COLORS.base, 0.75),
       shadow = { drawing = true },
     },
     blur_radius = 50,
@@ -84,6 +86,15 @@ require("items")
 SBAR.exec("killall stats_provider >/dev/null; stats_provider --cpu usage --memory ram_usage --network en0 --interval 1 --no-units", function()
   LOG:info("Started stats_provider_rust")
 end)
+
+if WINDOW_MANAGER == "aerospace" then
+  -- instant workspace app icons: turn aerospace window/focus events into a sketchybar event
+  SBAR.exec(
+    "pkill -xf 'aerospace subscribe focus-changed window-detected'; "
+      .. "aerospace subscribe focus-changed window-detected | "
+      .. "while read -r _; do sketchybar --trigger aerospace_windows_change; done"
+  )
+end
 
 SBAR.end_config()
 SBAR.event_loop()

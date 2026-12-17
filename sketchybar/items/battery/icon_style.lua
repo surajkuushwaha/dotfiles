@@ -92,3 +92,5 @@ battery:subscribe("mouse.clicked", function()
     end)
   end
 end)
+
+WIDGET_GROUP("widgets.battery", { battery.name })

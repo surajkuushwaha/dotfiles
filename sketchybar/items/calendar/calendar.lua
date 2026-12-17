@@ -1,29 +1,45 @@
 -- Padding item required because of bracket
-SBAR.add("item", { position = "right", width = PADDINGS + 6 })
+SBAR.add("item", { position = "right", width = GROUP_PADDINGS })
 
--- date and time on one line, e.g. "Thu 17 Dec  01:43:29 PM"
-local cal_time = SBAR.add("item", {
+-- FelixKratz style: date in the icon, time in the label, e.g. "Thu 17 Dec  01:43:29 PM"
+local cal = SBAR.add("item", {
   position = "right",
-  padding_left = RIGHT_GAP - PADDINGS,
-  label = {
+  update_freq = 1,
+  icon = {
     color = COLORS.text,
+    padding_left = 8,
     font = {
-      size = 13.0,
+      style = FONT.style_map["Black"],
+      size = 12.0,
     },
   },
+  label = {
+    color = COLORS.text,
+    padding_right = 8,
+    font = { size = 13.0 },
+  },
+  padding_left = 1,
+  padding_right = 1,
+  background = {
+    color = COLORS.surface1,
+    border_color = COLORS.crust,
+    border_width = 1,
+  },
+  click_script = "open -a Calendar",
 })
 
 -- Double border for calendar using a single item bracket
-local cal_bracket = SBAR.add("bracket", { cal_time.name }, {
-  update_freq = 1,
+SBAR.add("bracket", { cal.name }, {
+  background = {
+    color = COLORS.transparent,
+    height = 30,
+    border_color = COLORS.overlay1,
+  },
 })
 
-cal_bracket:subscribe({ "forced", "routine", "system_woke" }, function(env)
-  cal_time:set({ label = { string = os.date("%a %d %b  %I:%M:%S %p") } })
+-- Padding item required because of bracket
+SBAR.add("item", { position = "right", width = GROUP_PADDINGS })
+
+cal:subscribe({ "forced", "routine", "system_woke" }, function(env)
+  cal:set({ icon = os.date("%a %d %b"), label = os.date("%I:%M:%S %p") })
 end)
-
-local function click_event()
-  SBAR.exec("open -a Calendar")
-end
-
-cal_time:subscribe("mouse.clicked", click_event)

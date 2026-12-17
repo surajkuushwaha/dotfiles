@@ -16,8 +16,7 @@ local cpu = SBAR.add("graph", "widgets.cpu", 42, {
     width = 0,
     y_offset = 4,
   },
-  padding_left = RIGHT_GAP - PADDINGS,
-  padding_right = PADDINGS,
+  padding_right = PADDINGS + 6,
 })
 
 cpu:subscribe({ "system_stats" }, function(env)
@@ -27,3 +26,5 @@ end)
 cpu:subscribe("mouse.clicked", function(env)
   SBAR.exec("open -a 'Activity Monitor'")
 end)
+
+WIDGET_GROUP("widgets.cpu", { cpu.name })

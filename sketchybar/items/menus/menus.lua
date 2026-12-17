@@ -27,7 +27,7 @@ for i = 1, max_items, 1 do
 end
 
 SBAR.add("bracket", { "/menu\\..*/" }, {
-  background = { color = COLORS.base },
+  background = { color = COLORS.surface0 },
 })
 
 local menu_padding = SBAR.add("item", "menu.padding", {
@@ -58,11 +58,9 @@ space_menu_swap:subscribe("swap_menus_and_spaces", function(env)
   if drawing then
     menu_watcher:set({ updates = false })
     SBAR.set("/menu\\..*/", { drawing = false })
-    SBAR.set("/space\\..*/", { drawing = true })
     SBAR.set("front_app", { drawing = true })
   else
     menu_watcher:set({ updates = true })
-    SBAR.set("/space\\..*/", { drawing = false })
     SBAR.set("front_app", { drawing = false })
     update_menus()
   end

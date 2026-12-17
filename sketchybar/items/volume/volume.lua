@@ -100,3 +100,5 @@ end
 
 volume_icon:subscribe("mouse.clicked", volume_toggle_details)
 volume_icon:subscribe("mouse.scrolled", volume_scroll)
+
+WIDGET_GROUP("widgets.volume", { volume_icon.name })

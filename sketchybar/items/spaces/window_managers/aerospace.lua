@@ -32,15 +32,28 @@ local initial_current_workspace = get_current_workspace()
 
 local Window_Manager = {
   events = {
-    window_change = "space_windows_change", -- TODO: replace with real event name
+    -- triggered by the `aerospace subscribe` pipe started in init.lua
+    window_change = "aerospace_windows_change",
     focus_change = "aerospace_workspace_change",
   },
   observer = nil,
+  focused = initial_current_workspace,
+  --- @type table<string, boolean> workspaces that currently hold windows
+  occupied = {},
 }
+
+-- Like FelixKratz's bar (which only lists existing Spaces): show a workspace only
+-- when it has windows or is focused
+function Window_Manager:refresh_visibility()
+  for _, workspace in ipairs(aerospace_workspaces) do
+    sbar_utils:set_space_visible(workspace, self.occupied[workspace] or workspace == self.focused)
+  end
+end
 
 function Window_Manager:init()
   -- custom events must be registered before items can subscribe to them
   SBAR.add("event", self.events.focus_change)
+  SBAR.add("event", self.events.window_change)
 
   for i, workspace in ipairs(aerospace_workspaces) do
     local selected = workspace == initial_current_workspace
@@ -50,6 +63,10 @@ function Window_Manager:init()
     space_item:subscribe(self.events.focus_change, function(env)
       local selected = env.FOCUSED_WORKSPACE == workspace
       sbar_utils:highlight_focused_space(space_item, selected)
+      if selected then
+        self.focused = workspace
+        self:refresh_visibility()
+      end
     end)
 
     space_item:subscribe("mouse.clicked", function(env)
@@ -68,7 +85,8 @@ function Window_Manager:start_watcher()
     update_freq = 5,
   })
 
-  watcher:subscribe("routine", function(env)
+  -- events give instant updates; the 5 s routine catches closed windows, which aerospace has no event for
+  watcher:subscribe({ "routine", self.events.window_change }, function(env)
     self:update_space_label()
   end)
 end
@@ -88,7 +106,10 @@ end
 function Window_Manager:update_space_label()
   for _, workspace in ipairs(aerospace_workspaces) do
     SBAR.exec("aerospace list-windows --workspace " .. workspace .. " --format '%{app-name}' ", function(apps)
-      sbar_utils:update_space(workspace, parse_string_to_table(apps))
+      local app_names = parse_string_to_table(apps)
+      self.occupied[workspace] = #app_names > 0
+      sbar_utils:update_space(workspace, app_names)
+      sbar_utils:set_space_visible(workspace, self.occupied[workspace] or workspace == self.focused)
     end)
   end
 end
